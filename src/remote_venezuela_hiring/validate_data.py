@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 
 def validate_all(data_dir: Path = DATA_DIR) -> tuple[list[str], list[str]]:
-    """Validate every ``*.yaml`` in *data_dir*.
+    """Validate every ``*.yaml`` in *data_dir* and reject other file extensions.
 
     Returns:
         Tuple ``(errors, warnings)`` of human-readable messages.
@@ -28,7 +28,13 @@ def validate_all(data_dir: Path = DATA_DIR) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
 
-    yaml_files = sorted(data_dir.glob("*.yaml"))
+    yaml_files = []
+    for path in sorted(data_dir.glob("*")):
+        if path.name.endswith(".yaml"):
+            yaml_files.append(path)
+        elif path.is_file():
+            errors.append(f"{path}: company data files must end in .yaml")
+
     if not yaml_files:
         warnings.append(f"{data_dir}: no YAML files found")
         return errors, warnings
